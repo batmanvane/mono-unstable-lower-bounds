@@ -1,6 +1,6 @@
 # Machine-Verified Lower Bounds for Homogeneous Mono-Unstable and Mono-Monostatic Convex Polyhedra
 
-**Author:** Prof. Robert Flassig, Brandenburg University of Applied Sciences, Department of Engineering  
+**Author:** Robert Flassig, Brandenburg University of Applied Sciences, Department of Engineering  
 **Preprint:** [`paper.pdf`](paper.pdf) ([LaTeX source](paper.tex))
 
 This repository contains the complete, self-contained, **exact rational arithmetic** proof certificates, independent verifiers, and Lean 4 formalization establishing two new sharp lower bounds for homogeneous (uniform-density) convex polyhedra in ℝ³:
