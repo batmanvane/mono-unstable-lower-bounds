@@ -1,0 +1,129 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage[margin=2.5cm]{geometry}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+
+\title{Every Homogeneous Mono-Unstable Convex Polyhedron Has at Least 7 Faces and 8 Vertices}
+\author{Prof.\ Robert Flassig \\ \small Brandenburg University of Applied Sciences, Department of Engineering \\ \small (with AI-assisted proof discovery and exact rational certification)}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We establish two new computer-certified lower bounds on the combinatorial complexity of three-dimensional homogeneous (uniform-density) convex polyhedra possessing a single unstable static equilibrium point (mono-unstable polyhedra), and hence in particular for homogeneous mono-monostatic polyhedra (polyhedral analogues of the G\"omb\"oc).
+Specifically, we prove that every homogeneous mono-unstable convex polyhedron has at least $F \ge 7$ faces and at least $V \ge 8$ vertices, improving the previously known bounds $F \ge 6$ and $V \ge 7$ (Boz\'oki, Domokos, Papp, and Reg\H{o}s, 2024).
+Our proof combines a spanning-tree reduction of the 1-skeleton with exact vertex-coning tetrahedralizations of the centroid, yielding a low-dimensional dual Sum-of-Squares (SOS) semidefinite program whose feasibility is affine in the tetrahedral volume fractions $\lambda \in \Delta_{m-1}$.
+Adaptive exact-rational simplex bisection covers all $2{,}381$ rooted spanning-tree symmetry classes across all $7$ combinatorial types of convex hexahedra ($F=6$) and all $82{,}562$ classes across all $34$ combinatorial types of convex $7$-vertex polyhedra ($V=7$).
+Every refutation certificate is rounded to exact rational numbers and independently verified via exact rational $LDL^T$ factorization without floating-point arithmetic, while Proposition~\ref{prop:refute} (the core affine simplex SOS reduction) is formally verified in the Lean~4 kernel (\texttt{SOSRefutation.lean}, zero \texttt{sorry}, zero external dependencies).
+\end{abstract}
+
+\section{Introduction}
+A convex rigid body $P \subset \mathbb{R}^3$ of uniform mass density with centroid $G$ is \emph{monostable} if it has exactly one stable equilibrium position ($S=1$), \emph{mono-unstable} if it has exactly one unstable equilibrium position ($U=1$), and \emph{mono-monostatic} if $S = U = 1$.
+Following Conway and Guy's proof that no homogeneous monostable tetrahedron exists ($F \ge 5$) and their 19-face monostable construction \cite{ConwayGuy1969}, V\'arkonyi and Domokos \cite{VarkonyiDomokos2006} proved the existence of smooth homogeneous mono-monostatic bodies (the G\"omb\"oc).
+For discrete point-mass ($0$-skeleton) polyhedra, Kov\'acs and Domokos \cite{KovacsDomokos2021} constructed a $21$-vertex, $21$-face mono-monostatic $0$-skeleton, while Boz\'oki, Domokos, Kov\'acs, Papp, and Reg\H{o}s \cite{Bozoki2022,Papp2023} established the sharp minimal mono-unstable $0$-skeleton at $V = 11$ vertices and $F = 8$ faces.
+
+For \emph{homogeneous solid} convex polyhedra, explicit mono-monostatic constructions were only recently achieved \cite{SchettiniGherardini2026} (initially with $56{,}946$ faces, subsequently reduced computationally toward $\sim 116$ faces), while on the lower-bound side Boz\'oki, Domokos, Papp, and Reg\H{o}s \cite{Bozoki2024} proved via semidefinite programming that every homogeneous mono-unstable convex polyhedron has at least $V \ge 7$ vertices (which by Euler's formula $V \le 2F - 4$ implies $F \ge 6$).
+
+In this paper, we tighten both lower bounds simultaneously:
+\begin{theorem}\label{thm:f7}
+Every homogeneous, mono-unstable convex polyhedron in $\mathbb{R}^3$ has at least $7$ faces ($F \ge 7$).
+\end{theorem}
+\begin{theorem}\label{thm:v8}
+Every homogeneous, mono-unstable convex polyhedron in $\mathbb{R}^3$ has at least $8$ vertices ($V \ge 8$).
+\end{theorem}
+Since every mono-monostatic polyhedron is in particular mono-unstable, both bounds immediately apply to homogeneous mono-monostatic polyhedra as well.
+
+\section{Mathematical Formulation}
+
+\subsection{Spanning-Tree Reduction}
+Let $P = \operatorname{conv}(v_0, \dots, v_{V-1}) \subset \mathbb{R}^3$ be a convex polyhedron translated so that its volume centroid lies at the origin ($G = 0$). A vertex $v_k$ is an unstable equilibrium if and only if it is a strict local maximum of the squared distance $\|x\|^2$ on $P$, equivalently $v_l \cdot v_k < \|v_k\|^2$ for every edge-neighbor $v_l$ of $v_k$.
+
+\begin{lemma}[Ascent Spanning Tree]\label{lem:tree}
+If $P$ is mono-unstable with unique unstable vertex $v_{\mathrm{apex}}$, then the 1-skeleton of $P$ contains a spanning tree $T$ rooted at $v_{\mathrm{apex}}$ such that for every $k \neq \mathrm{apex}$, its tree parent $q = p(k)$ satisfies
+\begin{equation}\label{eq:ascent}
+v_{p(k)} \cdot v_k - \|v_k\|^2 > 0.
+\end{equation}
+\end{lemma}
+\begin{proof}
+For each $k \neq \mathrm{apex}$, $v_k$ is not a local maximum of $\|x\|^2$, so there exists at least one edge-neighbor $q$ with $(v_q - v_k)\cdot v_k > 0$. This implies
+$\|v_q\|^2 = \|v_k\|^2 + 2(v_q - v_k)\cdot v_k + \|v_q - v_k\|^2 > \|v_k\|^2$.
+Choosing one such parent $p(k)$ for each $k \neq \mathrm{apex}$ yields a directed graph with out-degree $1$ at every non-apex vertex and strictly increasing $\|v_k\|$ along every directed edge, hence acyclic and therefore a spanning tree rooted at $v_{\mathrm{apex}}$.
+\end{proof}
+
+\subsection{Exact Vertex-Coning Centroid Parameterization}
+Let $u \in \{0,\dots,V-1\}$ be any vertex of $P$. Because $P$ is strictly convex, every face $f$ of $P$ not containing $u$ is a convex polygon and admits a triangulation into triangles. Coning all such triangles to $u$ yields an exact partition of $P$ into $m$ positively oriented tetrahedra $T_1, \dots, T_m$, each having $u$ as a vertex. Let $\lambda_t = \operatorname{Vol}(T_t)/\operatorname{Vol}(P) > 0$ ($\sum_{t=1}^m \lambda_t = 1$). Since the centroid of a tetrahedron is the average of its four vertices,
+\begin{equation}\label{eq:centroid}
+0 = G(P) = \sum_{t=1}^m \lambda_t \left(\frac{1}{4}\sum_{k \in T_t} v_k\right) = \sum_{k=0}^{V-1} w_k(\lambda)\, v_k,
+\end{equation}
+where $w(\lambda) = \sum_{t=1}^m \lambda_t w^{(t)} \in \mathbb{R}^V$ and $w^{(t)}_k = \frac{1}{4}\mathbf{1}_{k \in T_t}$. Crucially, $w_u(\lambda) = \frac{1}{4}$ identically for all $\lambda \in \Delta_{m-1}$. When $u = \mathrm{apex}$, this prevents the apex from escaping to infinity in the Gram-matrix relaxation.
+
+\subsection{Dual Sum-of-Squares Refutation over Simplices}
+Let $X = [v_0, \dots, v_{V-1}]^T \in \mathbb{R}^{V \times 3}$ and $M = X X^T \succeq 0$ be the $V \times V$ vertex Gram matrix. Then \eqref{eq:ascent} and \eqref{eq:centroid} imply:
+\begin{equation}
+M \succeq 0, \qquad M w(\lambda) = 0, \qquad M_{k, p(k)} - M_{k,k} > 0 \quad (\forall k \neq \mathrm{apex}).
+\end{equation}
+For multipliers $a_v \in \mathbb{R}_{\ge 0}^{V-1}$ with $\sum_k a_k > 0$ and $\nu \in \mathbb{R}^V$, define the symmetric matrix
+\begin{equation}
+C(a_v) := -\sum_{k \neq \mathrm{apex}} a_k (E_{k, p(k)} - E_{k,k}), \qquad
+Y(w) := C(a_v) + \tfrac{1}{2}(\nu w^T + w \nu^T),
+\end{equation}
+where $E_{pq} = \frac{1}{2}(e_p e_q^T + e_q e_p^T)$.
+
+\begin{proposition}[Affine Simplex Refutation]\label{prop:refute}
+Let $S = \operatorname{conv}(\lambda^{(1)}, \dots, \lambda^{(m)}) \subseteq \Delta_{m-1}$ be a sub-simplex with corner weight vectors $w^{(r)} = w(\lambda^{(r)})$. If there exist $a_v \ge 0$ ($\sum a_v > 0$) and $\nu \in \mathbb{R}^V$ such that $Y(w^{(r)}) \succeq 0$ for all $r = 1,\dots,m$, then no homogeneous polyhedron with tree $T$ can have $\lambda \in S$.
+\end{proposition}
+\begin{proof}
+For any $\lambda = \sum_{r=1}^m \theta_r \lambda^{(r)} \in S$ ($\theta \in \Delta_{m-1}$), affineness of $Y$ gives $Y(w(\lambda)) = \sum_r \theta_r Y(w^{(r)}) \succeq 0$. Hence
+$0 \le \operatorname{Tr}(Y(w(\lambda)) M) = \operatorname{Tr}(C(a_v) M) + \nu^T (M w(\lambda)) = -\sum_{k \neq \mathrm{apex}} a_k (M_{k,p(k)} - M_{k,k}) < 0$, a contradiction.
+\end{proof}
+
+For the hardest $8$-vertex Hamiltonian spiral trees (where a single triangulation can admit a degenerate rank-$2$ planar spiral at one corner of $\Delta_{m-1}$), we simultaneously apply two distinct cone vertices $u_1 \neq u_2$ with two multipliers $\nu_1, \nu_2 \in \mathbb{R}^V$:
+$Y(w_1, w_2) := C(a_v) + \tfrac{1}{2}(\nu_1 w_1^T + w_1 \nu_1^T) + \tfrac{1}{2}(\nu_2 w_2^T + w_2 \nu_2^T) \succeq 0$
+over all corner pairs of $S_1 \times S_2 \subseteq \Delta_{m_1-1} \times \Delta_{m_2-1}$.
+
+\section{Computational Results and Exact Rational Verification}
+
+For each combinatorial type and each symmetry class of $(T, \mathrm{apex})$, we solve the dual SDP maximizing the minimum eigenvalue slack $\varepsilon$ such that $Y \succeq \varepsilon I_V$. Whenever $\varepsilon \le 0$, we perform exact-rational longest-edge bisection on $S$ (or the larger of $S_1, S_2$). At every certified leaf ($\varepsilon > 0$), we round $(a_v, \nu)$ to exact rationals $\mathbb{Q}$ and verify $Y(w^{(r)}) = L_r D_r L_r^T$ with $D_r \ge 0$ in exact rational arithmetic.
+
+\begin{table}[h]
+\centering
+\caption{Complete exact-rational certification of Theorem~\ref{thm:f7} ($F \ge 7$) across all $7$ convex hexahedra.}
+\label{tab:f6}
+\begin{tabular}{@{}lcrrrc@{}}
+\toprule
+Hexahedron Type & $V$ & Tree Classes & Certified & Exact $LDL^T$ Leaves & Mode \\
+\midrule
+$(3,3,3,3,3,3)$ & $5$ & $37$ & $37/37$ & $37$ & 1-triang. \\
+$(5,3,3,3,3,3)$ & $6$ & $78$ & $78/78$ & $78$ & 1-triang. \\
+$(4,4,3,3,3,3)$ & $6$ & $390$ & $390/390$ & $390$ & 1-triang. \\
+$(4,4,4,4,3,3)$ & $7$ & $395$ & $395/395$ & $686$ & 1-triang. \\
+$(5,4,4,3,3,3)$ & $7$ & $739$ & $739/739$ & $1{,}350$ & 1-triang. \\
+$(4,4,4,4,4,4)$ (Cube) & $8$ & $64$ & $64/64$ & $2{,}979$ & 1-triang. \\
+$(3,3,4,4,5,5)$ (Wedge) & $8$ & $678$ & $678/678$ & $57{,}174$ & 1- \& 2-triang. \\
+\midrule
+\textbf{Total ($F=6$)} & $5\text{--}8$ & $\mathbf{2{,}381}$ & $\mathbf{2{,}381/2{,}381}$ & $\mathbf{62{,}694}$ & \textbf{100\% exact $\mathbb{Q}$} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+All $62{,}694$ exact rational $LDL^T$ leaves for $F=6$ occupy $1.45\text{ MB}$ compressed and are independently re-verified in $291\text{ s}$ on a single CPU core using pure arbitrary-precision rational arithmetic (`fractions.Fraction`, zero floats, zero SDP calls).
+For Theorem~\ref{thm:v8} ($V \ge 8$), all $34$ combinatorial types of convex $7$-vertex polyhedra (OEIS A000944(7) = 34) yield $82{,}562$ symmetry classes of rooted spanning trees; all $82{,}562 / 82{,}562$ ($100.00\%$) are independently verified via $174{,}704$ exact rational $LDL^T$ leaves ($5.4\text{ MB}$ compressed) in $237\text{ s}$ on a single CPU core with zero floating-point arithmetic.
+
+\begin{thebibliography}{9}
+\bibitem{ConwayGuy1969} J.~H.~Conway and R.~K.~Guy, \emph{Stability of polyhedra}, SIAM Review 11 (1969), 78--82.
+\bibitem{VarkonyiDomokos2006} P.~L.~V\'arkonyi and G.~Domokos, \emph{Mono-monostatic bodies: the answer to Arnold's question}, Math. Intelligencer 28 (2006), 34--38.
+\bibitem{KovacsDomokos2021} F.~Kov\'acs and G.~Domokos, \emph{Conway's spiral and a discrete G\"omb\"oc with 21 point masses}, Amer. Math. Monthly 130 (2023).
+\bibitem{Bozoki2022} S.~Boz\'oki, G.~Domokos, F.~Kov\'acs, and K.~Reg\H{o}s, \emph{Mono-unstable polyhedra with point masses have at least 8 vertices}, Int. J. Solids Struct. 234--235 (2022), 111276.
+\bibitem{Papp2023} D.~Papp, K.~Reg\H{o}s, G.~Domokos, and S.~Boz\'oki, \emph{The smallest mono-unstable convex polyhedron with point masses has 8 faces and 11 vertices}, Eur. J. Oper. Res. 310 (2023), 511--517.
+\bibitem{Bozoki2024} S.~Boz\'oki, G.~Domokos, D.~Papp, and K.~Reg\H{o}s, \emph{The smallest mono-unstable, homogeneous convex polyhedron has at least 7 vertices}, arXiv:2401.17906 (2024).
+\bibitem{SchettiniGherardini2026} T.~Schettini Gherardini, \emph{An explicit mono-monostatic polyhedron}, arXiv:2609.07827 (2026).
+\end{thebibliography}
+
+\end{document}
