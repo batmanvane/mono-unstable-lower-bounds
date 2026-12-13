@@ -31,6 +31,7 @@ This repository contains the complete, self-contained, **exact rational arithmet
 4. **Zero-Float Exact Rational & Lean 4 Verification:**
    - Every certificate is rounded to exact rationals ℚ and verified via exact rational *LDL*ᵀ decomposition (*D<sub>k</sub>* ≥ 0) using Python's `fractions.Fraction` (zero floating-point operations).
    - **Lemma 1 (Spanning-Tree Reduction)** is formally proved in the Lean 4 kernel in [`SpanningTreeReduction.lean`](SpanningTreeReduction.lean) (zero `sorry`, zero external dependencies, constructive).
+   - **Lemma 2 (Vertex-Coning Centroid Parameterization & Gram Nullspace)** is formally proved in the Lean 4 kernel in [`VertexConingCentroid.lean`](VertexConingCentroid.lean) (zero `sorry`, zero external dependencies, constructive).
    - **Proposition 1 (Affine Simplex SOS Refutation over any `OrderedCommRing R`)** is formally proved in the Lean 4 kernel in [`SOSRefutation.lean`](SOSRefutation.lean) (zero `sorry`, zero external dependencies).
    - A concrete rational *LDL*ᵀ certificate checker in [`CubeCert0.lean`](CubeCert0.lean) (zero `sorry`) demonstrates full formal kernel verification of an individual leaf.
 
@@ -42,6 +43,12 @@ python verify_f6_exact.py
 
 # Verify V >= 8 (all 34 7-vertex polyhedra, 82,562 trees, 174,704 exact rational leaves; ~4 min on 1 CPU core, ZERO floats)
 python verify_v7_exact.py
+
+# Verify Lemma 1 (Spanning-Tree Reduction, 0 sorry, constructive)
+lean SpanningTreeReduction.lean
+
+# Verify Lemma 2 (Vertex-Coning Centroid & Gram Nullspace, 0 sorry, constructive)
+lean VertexConingCentroid.lean
 
 # Verify general Proposition 1 (Affine Simplex SOS Refutation over any OrderedCommRing R, 0 sorry)
 lean SOSRefutation.lean
