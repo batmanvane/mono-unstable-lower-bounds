@@ -2,6 +2,7 @@
 \usepackage[utf8]{inputenc}
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage{booktabs}
+\usepackage{graphicx}
 \usepackage{hyperref}
 \usepackage[margin=2.5cm]{geometry}
 
@@ -41,6 +42,15 @@ Every homogeneous, mono-unstable convex polyhedron in $\mathbb{R}^3$ has at leas
 Since every mono-monostatic polyhedron is in particular mono-unstable, both bounds immediately apply to homogeneous mono-monostatic polyhedra as well.
 
 \section{Mathematical Formulation}
+
+Figure~\ref{fig:reduction} summarizes the three-stage geometric and algebraic refutation pipeline developed below.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{fig_reduction.pdf}
+\caption{Overview of the proof pipeline on an illustrative hexahedron (assumed for contradiction to be mono-unstable with centroid $G=0$ and unique unstable vertex $v_{\mathrm{apex}}$). \textbf{(a)}~By Lemma~\ref{lem:tree}, choosing one ascending edge per non-apex vertex extracts a rooted spanning tree $T$ of the $1$-skeleton along which $\|v_k\|$ strictly increases. \textbf{(b)}~Triangulating the faces not incident to $u = v_{\mathrm{apex}}$ and coning to $u$ partitions $P$ into $m$ tetrahedra $T_1,\dots,T_m$, parameterizing the centroid $G = \sum_t \lambda_t c(T_t) = 0$ over $\Delta_{m-1}$ with fixed apex weight $w_u(\lambda)\equiv 1/4$. \textbf{(c)}~Adaptive longest-edge bisection covers $\Delta_{m-1}$ with sub-simplices $S_j$ certified at all corners by exact rational $LDL^T$ dual SOS matrices (Proposition~\ref{prop:refute}).}
+\label{fig:reduction}
+\end{figure}
 
 \subsection{Spanning-Tree Reduction}
 Let $P = \operatorname{conv}(v_0, \dots, v_{V-1}) \subset \mathbb{R}^3$ be a convex polyhedron translated so that its volume centroid lies at the origin ($G = 0$). A vertex $v_k$ is an unstable equilibrium if and only if it is a strict local maximum of the squared distance $\|x\|^2$ on $P$, equivalently $v_l \cdot v_k < \|v_k\|^2$ for every edge-neighbor $v_l$ of $v_k$.
