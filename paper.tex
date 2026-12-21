@@ -10,7 +10,7 @@
 \newtheorem{proposition}{Proposition}
 
 \title{Every Homogeneous Mono-Unstable Convex Polyhedron Has at Least 7 Faces and 8 Vertices}
-\author{Robert Flassig \\ \small Brandenburg University of Applied Sciences, Department of Engineering \\ \small (with AI-assisted proof discovery and exact rational certification)}
+\author{Robert Flassig \\ \small Brandenburg University of Applied Sciences, Department of Engineering \\ \small \texttt{robert.flassig@th-brandenburg.de}}
 \date{December 2026}
 
 \begin{document}
@@ -113,8 +113,18 @@ $(3,3,4,4,5,5)$ (Wedge) & $8$ & $678$ & $678/678$ & $57{,}174$ & 1- \& 2-triang.
 \end{tabular}
 \end{table}
 
-All $62{,}694$ exact rational $LDL^T$ leaves for $F=6$ occupy $1.45\text{ MB}$ compressed and are independently re-verified in $291\text{ s}$ on a single CPU core using pure arbitrary-precision rational arithmetic (`fractions.Fraction`, zero floats, zero SDP calls).
+All $62{,}694$ exact rational $LDL^T$ leaves for $F=6$ occupy $1.45\text{ MB}$ compressed and are independently re-verified in $291\text{ s}$ on a single CPU core using pure arbitrary-precision rational arithmetic (\texttt{fractions.Fraction}, zero floats, zero SDP calls).
 For Theorem~\ref{thm:v8} ($V \ge 8$), all $34$ combinatorial types of convex $7$-vertex polyhedra (OEIS A000944(7) = 34) yield $82{,}562$ symmetry classes of rooted spanning trees; all $82{,}562 / 82{,}562$ ($100.00\%$) are independently verified via $174{,}704$ exact rational $LDL^T$ leaves ($5.4\text{ MB}$ compressed) in $237\text{ s}$ on a single CPU core with zero floating-point arithmetic.
+
+\section*{Data and Code Availability}
+The complete exact-rational certificate archives ($1.45\text{ MB}$ for $F=6$; $5.4\text{ MB}$ for $V=7$), standalone zero-float Python verifiers (\texttt{verify\_f6\_exact.py}, \texttt{verify\_v7\_exact.py}), and the standalone Lean~4 formalizations (\texttt{SpanningTreeReduction.lean}, \texttt{VertexConingCentroid.lean}, \texttt{SOSRefutation.lean}, and \texttt{CubeCert0.lean}, zero \texttt{sorry}, zero external dependencies) are publicly archived at:
+\begin{itemize}
+\item GitHub: \url{https://github.com/batmanvane/mono-unstable-lower-bounds}
+\item Zenodo: \url{https://doi.org/10.5281/zenodo.25132848}
+\end{itemize}
+
+\section*{Methodology and AI Disclosure}
+The algorithmic discovery, SDP certificate generation, verification code, and drafting of this manuscript were conducted in a human--AI collaborative workflow. Because every refutation certificate is independently verified in exact arbitrary-precision rational arithmetic and the core algebraic reductions are formally verified in the Lean~4 kernel, the mathematical validity of Theorems~\ref{thm:f7} and~\ref{thm:v8} does not rely on any AI tool, heuristic, or floating-point solver.
 
 \begin{thebibliography}{9}
 \bibitem{ConwayGuy1969} J.~H.~Conway and R.~K.~Guy, \emph{Stability of polyhedra}, SIAM Review 11 (1969), 78--82.
