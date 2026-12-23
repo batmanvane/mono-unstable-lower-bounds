@@ -1,6 +1,6 @@
 {
   "title": "Every Homogeneous Mono-Unstable Convex Polyhedron Has at Least 7 Faces and 8 Vertices: Exact-Rational SOS Certificates and Lean 4 Core Proof",
-  "description": "Self-contained exact rational arithmetic Sum-of-Squares (SOS) refutation certificates, independent zero-float verifiers, and Lean 4 kernel formalization of Proposition 1 proving F >= 7 (all 7 convex hexahedra, 2,381 rooted spanning-tree classes, 62,694 exact rational LDL^T leaves) and V >= 8 (all 34 convex 7-vertex polyhedra, 82,562 rooted spanning-tree classes, 174,704 exact rational LDL^T leaves) for homogeneous mono-unstable (and mono-monostatic) convex polyhedra in R^3.",
+  "description": "Self-contained exact rational arithmetic Sum-of-Squares (SOS) refutation certificates, independent zero-float verifiers, and standalone Lean 4 kernel formalizations of Lemma 1, Lemma 2, and Proposition 1 proving F >= 7 (all 7 convex hexahedra, 2,381 rooted spanning-tree classes, 62,694 exact rational LDL^T leaves) and V >= 8 (all 34 convex 7-vertex polyhedra, 82,562 rooted spanning-tree classes, 174,704 exact rational LDL^T leaves) for homogeneous mono-unstable (and mono-monostatic) convex polyhedra in R^3.",
   "upload_type": "dataset",
   "license": "MIT",
   "creators": [
