@@ -144,12 +144,23 @@ def checkNonnegAv : Bool :=
       s := Q.add s a
     return Q.gt0 s
 
-def checkAllDNonneg : Bool :=
+def checkAllDPos : Bool :=
   Id.run do
     for t in [0:T] do
       let D := Ds.getD t #[]
       for m in [0:V] do
-        if !(Q.ge0 (D.getD m Q.zero)) then return false
+        if !(Q.gt0 (D.getD m Q.zero)) then return false
+    return true
+
+/-- Every `L` is unit lower triangular. -/
+def checkAllLUnitLower : Bool :=
+  Id.run do
+    for t in [0:T] do
+      let L := Ls.getD t #[]
+      for i in [0:V] do
+        if !(Q.eq (get2 L i i) ⟨1, 1⟩) then return false
+        for m in [i+1:V] do
+          if !(Q.eq (get2 L i m) Q.zero) then return false
     return true
 
 def checkAllYMatch : Bool :=
@@ -162,9 +173,11 @@ def checkAllYMatch : Bool :=
     return true
 
 theorem av_valid : checkNonnegAv = true := by decide
-theorem all_D_nonneg : checkAllDNonneg = true := by decide
+theorem all_D_pos : checkAllDPos = true := by decide
+theorem all_L_unit_lower : checkAllLUnitLower = true := by decide
 theorem all_Y_eq_LDLT : checkAllYMatch = true := by decide
 
 #print axioms av_valid
-#print axioms all_D_nonneg
+#print axioms all_D_pos
+#print axioms all_L_unit_lower
 #print axioms all_Y_eq_LDLT

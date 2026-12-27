@@ -183,7 +183,7 @@ ax.text(P2[1, 0] + 0.10, P2[1, 1] - 0.10, r"$v_k$", color="#0f172a",
 ax.text(P2[5, 0] + 0.14, P2[5, 1] - 0.03, r"$v_{p(k)}$", color=COL_TREE,
         fontsize=8.5, ha="left", va="center", path_effects=halo, zorder=10)
 
-ax.text(0.15, Y_EQ_3D, r"$(v_{p(k)} - v_k)\!\cdot\! v_k > 0 \;\Rightarrow\; \|v_{p(k)}\| > \|v_k\|$",
+ax.text(0.15, Y_EQ_3D, r"$(v_{p(k)} - v_k)\!\cdot\! v_k \geq 0 \;\Rightarrow\; \|v_{p(k)}\| > \|v_k\|$",
         fontsize=7.9, color="#1e3a8a", ha="center", va="center")
 
 ax.set_xlim(*XLIM_3D)
@@ -364,7 +364,7 @@ ax.annotate(
 # Align bottom caption to exact same vertical fraction as Y_EQ_3D in (a)-(b)
 # Fraction from bottom in (a)-(b): (-1.96 - (-2.25)) / (1.85 - (-2.25)) = 0.29 / 4.10 = 0.0707
 # For panel (c) ylim (-1.58, 1.65) -> height 3.23 -> y_eq = -1.58 + 0.0707 * 3.23 = -1.35
-ax.text(0.05, -1.35, r"Exact $\mathbb{Q}$ $LDL^T$ at all corners $\Rightarrow$ no $M \succeq 0$",
+ax.text(0.05, -1.35, r"Exact $\mathbb{Q}$ $LDL^T$ at all corners $\Rightarrow$ no $M \succeq 0$, $M \neq 0$",
         fontsize=7.9, color="#14532d", ha="center", va="center")
 
 ax.set_xlim(-1.55, 1.72)

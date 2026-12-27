@@ -22,7 +22,7 @@ We establish two new computer-certified lower bounds on the combinatorial comple
 Specifically, we prove that every homogeneous mono-unstable convex polyhedron has at least $F \ge 7$ faces and at least $V \ge 8$ vertices, improving the previously known bounds $F \ge 6$ and $V \ge 7$ (Boz\'oki, Domokos, Papp, and Reg\H{o}s, 2024).
 Our proof combines a spanning-tree reduction of the 1-skeleton with exact vertex-coning tetrahedralizations of the centroid, yielding a low-dimensional dual Sum-of-Squares (SOS) semidefinite program whose feasibility is affine in the tetrahedral volume fractions $\lambda \in \Delta_{m-1}$.
 Adaptive exact-rational simplex bisection covers all $2{,}381$ rooted spanning-tree symmetry classes across all $7$ combinatorial types of convex hexahedra ($F=6$) and all $82{,}562$ classes across all $34$ combinatorial types of convex $7$-vertex polyhedra ($V=7$).
-Every refutation certificate is rounded to exact rational numbers and independently verified via exact rational $LDL^T$ factorization without floating-point arithmetic, while Proposition~\ref{prop:refute} (the core affine simplex SOS reduction) is formally verified in the Lean~4 kernel (\texttt{SOSRefutation.lean}, zero \texttt{sorry}, zero external dependencies).
+Every refutation certificate is rounded to exact rational numbers and independently verified to be strictly positive definite via exact rational $LDL^T$ factorization without floating-point arithmetic, while Proposition~\ref{prop:refute} (the core affine simplex SOS reduction) and its two-triangulation extension are formally verified in the Lean~4 kernel (\texttt{SOSRefutation.lean}, zero \texttt{sorry}, zero external dependencies).
 \end{abstract}
 
 \section{Introduction}
@@ -58,12 +58,13 @@ Let $P = \operatorname{conv}(v_0, \dots, v_{V-1}) \subset \mathbb{R}^3$ be a con
 \begin{lemma}[Ascent Spanning Tree]\label{lem:tree}
 If $P$ is mono-unstable with unique unstable vertex $v_{\mathrm{apex}}$, then the 1-skeleton of $P$ contains a spanning tree $T$ rooted at $v_{\mathrm{apex}}$ such that for every $k \neq \mathrm{apex}$, its tree parent $q = p(k)$ satisfies
 \begin{equation}\label{eq:ascent}
-v_{p(k)} \cdot v_k - \|v_k\|^2 > 0.
+v_{p(k)} \cdot v_k - \|v_k\|^2 \ge 0 \qquad\text{and}\qquad \|v_{p(k)}\| > \|v_k\|.
 \end{equation}
 \end{lemma}
 \begin{proof}
-For each $k \neq \mathrm{apex}$, $v_k$ is not a local maximum of $\|x\|^2$, so there exists at least one edge-neighbor $q$ with $(v_q - v_k)\cdot v_k > 0$. This implies
-$\|v_q\|^2 = \|v_k\|^2 + 2(v_q - v_k)\cdot v_k + \|v_q - v_k\|^2 > \|v_k\|^2$.
+Let $k \neq \mathrm{apex}$. Then $v_k$ is not a strict local maximum of $\|x\|^2$ on $P$, so by the equivalence above there is at least one edge-neighbor $q$ with $(v_q - v_k)\cdot v_k \ge 0$; equality is possible and means that the edge is orthogonal to $v_k$. Since $v_q \neq v_k$,
+$\|v_q\|^2 = \|v_k\|^2 + 2(v_q - v_k)\cdot v_k + \|v_q - v_k\|^2 > \|v_k\|^2$
+in either case.
 Choosing one such parent $p(k)$ for each $k \neq \mathrm{apex}$ yields a directed graph with out-degree $1$ at every non-apex vertex and strictly increasing $\|v_k\|$ along every directed edge, hence acyclic and therefore a spanning tree rooted at $v_{\mathrm{apex}}$.
 \end{proof}
 
@@ -77,9 +78,9 @@ where $w(\lambda) = \sum_{t=1}^m \lambda_t w^{(t)} \in \mathbb{R}^V$ and $w^{(t)
 \subsection{Dual Sum-of-Squares Refutation over Simplices}
 Let $X = [v_0, \dots, v_{V-1}]^T \in \mathbb{R}^{V \times 3}$ and $M = X X^T \succeq 0$ be the $V \times V$ vertex Gram matrix. Then \eqref{eq:ascent} and \eqref{eq:centroid} imply:
 \begin{equation}
-M \succeq 0, \qquad M w(\lambda) = 0, \qquad M_{k, p(k)} - M_{k,k} > 0 \quad (\forall k \neq \mathrm{apex}).
+M \succeq 0, \qquad M w(\lambda) = 0, \qquad M_{k, p(k)} - M_{k,k} \ge 0 \quad (\forall k \neq \mathrm{apex}).
 \end{equation}
-For multipliers $a_v \in \mathbb{R}_{\ge 0}^{V-1}$ with $\sum_k a_k > 0$ and $\nu \in \mathbb{R}^V$, define the symmetric matrix
+For multipliers $a_v \in \mathbb{R}_{\ge 0}^{V-1}$ and $\nu \in \mathbb{R}^V$, define the symmetric matrix
 \begin{equation}
 C(a_v) := -\sum_{k \neq \mathrm{apex}} a_k (E_{k, p(k)} - E_{k,k}), \qquad
 Y(w) := C(a_v) + \tfrac{1}{2}(\nu w^T + w \nu^T),
@@ -87,20 +88,20 @@ Y(w) := C(a_v) + \tfrac{1}{2}(\nu w^T + w \nu^T),
 where $E_{pq} = \frac{1}{2}(e_p e_q^T + e_q e_p^T)$.
 
 \begin{proposition}[Affine Simplex Refutation]\label{prop:refute}
-Let $S = \operatorname{conv}(\lambda^{(1)}, \dots, \lambda^{(m)}) \subseteq \Delta_{m-1}$ be a sub-simplex with corner weight vectors $w^{(r)} = w(\lambda^{(r)})$. If there exist $a_v \ge 0$ ($\sum a_v > 0$) and $\nu \in \mathbb{R}^V$ such that $Y(w^{(r)}) \succeq 0$ for all $r = 1,\dots,m$, then no homogeneous polyhedron with tree $T$ can have $\lambda \in S$.
+Let $S = \operatorname{conv}(\lambda^{(1)}, \dots, \lambda^{(m)}) \subseteq \Delta_{m-1}$ be a sub-simplex with corner weight vectors $w^{(r)} = w(\lambda^{(r)})$. If there exist $a_v \ge 0$ and $\nu \in \mathbb{R}^V$ such that $Y(w^{(r)}) \succ 0$ for all $r = 1,\dots,m$, then no homogeneous polyhedron with tree $T$ can have $\lambda \in S$.
 \end{proposition}
 \begin{proof}
-For any $\lambda = \sum_{r=1}^m \theta_r \lambda^{(r)} \in S$ ($\theta \in \Delta_{m-1}$), affineness of $Y$ gives $Y(w(\lambda)) = \sum_r \theta_r Y(w^{(r)}) \succeq 0$. Hence
-$0 \le \operatorname{Tr}(Y(w(\lambda)) M) = \operatorname{Tr}(C(a_v) M) + \nu^T (M w(\lambda)) = -\sum_{k \neq \mathrm{apex}} a_k (M_{k,p(k)} - M_{k,k}) < 0$, a contradiction.
+For any $\lambda = \sum_{r=1}^m \theta_r \lambda^{(r)} \in S$ ($\theta \in \Delta_{m-1}$), affineness of $Y$ gives $Y(w(\lambda)) = \sum_r \theta_r Y(w^{(r)}) \succ 0$. Since $M \succeq 0$ and $M \neq 0$ (the vertices are distinct, so they do not all lie at the origin), $\operatorname{Tr}(Y(w(\lambda)) M) > 0$. On the other hand, by $M w(\lambda) = 0$ and \eqref{eq:ascent},
+$\operatorname{Tr}(Y(w(\lambda)) M) = \operatorname{Tr}(C(a_v) M) + \nu^T (M w(\lambda)) = -\sum_{k \neq \mathrm{apex}} a_k (M_{k,p(k)} - M_{k,k}) \le 0$, a contradiction.
 \end{proof}
 
 For the hardest $8$-vertex Hamiltonian spiral trees (where a single triangulation can admit a degenerate rank-$2$ planar spiral at one corner of $\Delta_{m-1}$), we simultaneously apply two distinct cone vertices $u_1 \neq u_2$ with two multipliers $\nu_1, \nu_2 \in \mathbb{R}^V$:
-$Y(w_1, w_2) := C(a_v) + \tfrac{1}{2}(\nu_1 w_1^T + w_1 \nu_1^T) + \tfrac{1}{2}(\nu_2 w_2^T + w_2 \nu_2^T) \succeq 0$
-over all corner pairs of $S_1 \times S_2 \subseteq \Delta_{m_1-1} \times \Delta_{m_2-1}$.
+$Y(w_1, w_2) := C(a_v) + \tfrac{1}{2}(\nu_1 w_1^T + w_1 \nu_1^T) + \tfrac{1}{2}(\nu_2 w_2^T + w_2 \nu_2^T) \succ 0$
+over all corner pairs of $S_1 \times S_2 \subseteq \Delta_{m_1-1} \times \Delta_{m_2-1}$. Since $Y(w_1,w_2)$ is a convex combination of its values at the corner pairs, with the product weights, and $M w_1 = M w_2 = 0$, the proof of Proposition~\ref{prop:refute} carries over verbatim.
 
 \section{Computational Results and Exact Rational Verification}
 
-For each combinatorial type and each symmetry class of $(T, \mathrm{apex})$, we solve the dual SDP maximizing the minimum eigenvalue slack $\varepsilon$ such that $Y \succeq \varepsilon I_V$. Whenever $\varepsilon \le 0$, we perform exact-rational longest-edge bisection on $S$ (or the larger of $S_1, S_2$). At every certified leaf ($\varepsilon > 0$), we round $(a_v, \nu)$ to exact rationals $\mathbb{Q}$ and verify $Y(w^{(r)}) = L_r D_r L_r^T$ with $D_r \ge 0$ in exact rational arithmetic.
+For each combinatorial type and each symmetry class of $(T, \mathrm{apex})$, we solve the dual SDP maximizing the minimum eigenvalue slack $\varepsilon$ such that $Y \succeq \varepsilon I_V$. Whenever $\varepsilon \le 0$, we perform exact-rational longest-edge bisection on $S$ (or the larger of $S_1, S_2$). At every certified leaf ($\varepsilon > 0$), we round $(a_v, \nu)$ to exact rationals $\mathbb{Q}$ and verify $Y(w^{(r)}) = L_r D_r L_r^T$ with $L_r$ unit lower triangular and all pivots of $D_r$ strictly positive in exact rational arithmetic, i.e.\ $Y(w^{(r)}) \succ 0$.
 
 \begin{table}[h]
 \centering

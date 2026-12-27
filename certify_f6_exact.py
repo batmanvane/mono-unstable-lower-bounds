@@ -5,7 +5,7 @@ For every combinatorial type of convex hexahedron (F=6) and every symmetry class
   1. Finds a complete exact-rational bisection cover of Delta_{m1-1} (or Delta_{m1-1} x Delta_{m2-1})
      where EVERY leaf has strictly positive SDP slack (> 1e-8).
   2. Immediately rounds the dual certificate (av, nu) [or (av, nu1, nu2)] to exact rationals Q
-     and verifies EXACT RATIONAL LDL^T (all diagonal entries D[m] >= 0) for EVERY corner of the leaf!
+     and verifies EXACT RATIONAL LDL^T (all diagonal entries D[m] > 0) for EVERY corner of the leaf!
      If rounding fails at the current slack, it bisects that leaf one more time (making slack larger)
      until exact rational LDL^T succeeds!
   3. Writes the complete exact-rational certificate tree for every case to
@@ -27,19 +27,16 @@ from prove_all_f6 import all_7_hexahedra, verify_polytope_graph, enumerate_verte
 
 
 def exact_ldlt_ok(M):
-    """Exact rational LDL^T PSD check on symmetric matrix M (list of lists of Fraction).
-    Returns True iff M = L D L^T with all D[k] >= 0 (exact arithmetic, zero floats!)."""
+    """Exact rational LDL^T positive-definiteness check on symmetric M (list of lists of Fraction).
+    Returns True iff M = L D L^T with L unit lower triangular and all D[k] > 0, i.e. M is
+    strictly positive definite (exact arithmetic, zero floats!). Strictness is needed because
+    the ascent inequalities of Lemma 1 are only >= 0."""
     n = len(M)
     A = [[M[i][j] for j in range(n)] for i in range(n)]
     for k in range(n):
         d = A[k][k]
-        if d < 0:
+        if d <= 0:
             return False
-        if d == 0:
-            for i in range(k + 1, n):
-                if A[i][k] != 0:
-                    return False
-            continue
         inv_d = Fraction(1) / d
         for i in range(k + 1, n):
             lik = A[i][k] * inv_d

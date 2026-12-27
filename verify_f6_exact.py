@@ -13,8 +13,8 @@ Checks performed using ONLY Python `fractions.Fraction` (exact arbitrary-precisi
   3. For every certificate, recursively traverses the exact rational bisection tree of
      Delta_{m1-1} (or Delta_{m1-1} x Delta_{m2-1}) and verifies at EVERY leaf:
        - av >= 0 and sum(av) > 0 (strictly positive sum of multipliers on ascending edges),
-       - exact rational LDL^T decomposition Y_t = L_t D_t L_t^T has D_t[k] >= 0 for ALL
-         corners (or corner pairs) of the leaf!
+       - exact rational LDL^T decomposition Y_t = L_t D_t L_t^T has D_t[k] > 0 for ALL
+         corners (or corner pairs) of the leaf, i.e. Y_t is strictly positive definite!
 """
 import gzip, json, os, sys, time
 from fractions import Fraction

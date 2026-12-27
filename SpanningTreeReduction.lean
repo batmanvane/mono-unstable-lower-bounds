@@ -7,12 +7,13 @@
 
   What is formally proved in the Lean 4 kernel:
     1. `ascent_normSq_lt`:
-       For any two vectors a, b ∈ R³, if ⟨a, b⟩ > ⟨b, b⟩ then ⟨a, a⟩ > ⟨b, b⟩.
-       (From 0 ≤ ‖a - b‖² = ‖a‖² - 2⟨a, b⟩ + ‖b‖².)
+       For any two distinct vectors a, b ∈ R³ (‖a - b‖² > 0), if ⟨a, b⟩ ≥ ⟨b, b⟩
+       then ⟨a, a⟩ > ⟨b, b⟩.  (From 0 < ‖a - b‖² = ‖a‖² - 2⟨a, b⟩ + ‖b‖².)
+       The case ⟨a, b⟩ = ⟨b, b⟩ (edge orthogonal to the position vector) is included.
     2. `ascent_reaches_apex`:
        Given n vertices v : Fin n → Vec3 R, a distinguished apex : Fin n, and
        a parent map q : Fin n → Fin n such that every non-apex vertex k satisfies
-       ⟨v (q k), v k⟩ > ⟨v k, v k⟩, iterating q reaches `apex` from EVERY vertex
+       v (q k) ≠ v k (as ‖v (q k) - v k‖² > 0) and ⟨v (q k), v k⟩ ≥ ⟨v k, v k⟩, iterating q reaches `apex` from EVERY vertex
        in strictly fewer than n steps (and hence has no cycles outside `apex`).
 -/
 
@@ -155,47 +156,43 @@ def dot3 (u v : Vec3 R) : R :=
 /-- Squared Euclidean norm in R³. -/
 def normSq (u : Vec3 R) : R := dot3 u u
 
-/-- Lemma 1a (Ascent strictly increases squared norm):
-    If ⟨a, b⟩ > ⟨b, b⟩ in R³, then ⟨a, a⟩ > ⟨b, b⟩. -/
-theorem ascent_normSq_lt (a b : Vec3 R) (h : normSq b <ᵣ dot3 a b) :
-    normSq b <ᵣ normSq a := by
-  -- From 0 ≤ (a.x - b.x)² + (a.y - b.y)² + (a.z - b.z)², we get 2⟨a,b⟩ ≤ ⟨a,a⟩ + ⟨b,b⟩.
-  have hx : zR ≤ᵣ (a.x -ᵣ b.x) *ᵣ (a.x -ᵣ b.x) := OrderedCommRing.sq_nonneg _
-  have hy : zR ≤ᵣ (a.y -ᵣ b.y) *ᵣ (a.y -ᵣ b.y) := OrderedCommRing.sq_nonneg _
-  have hz : zR ≤ᵣ (a.z -ᵣ b.z) *ᵣ (a.z -ᵣ b.z) := OrderedCommRing.sq_nonneg _
-  rw [sq_sub_eq] at hx hy hz
-  have hx' : (a.x *ᵣ b.x +ᵣ a.x *ᵣ b.x) ≤ᵣ (a.x *ᵣ a.x +ᵣ b.x *ᵣ b.x) := le_of_sub_nonneg hx
-  have hy' : (a.y *ᵣ b.y +ᵣ a.y *ᵣ b.y) ≤ᵣ (a.y *ᵣ a.y +ᵣ b.y *ᵣ b.y) := le_of_sub_nonneg hy
-  have hz' : (a.z *ᵣ b.z +ᵣ a.z *ᵣ b.z) ≤ᵣ (a.z *ᵣ a.z +ᵣ b.z *ᵣ b.z) := le_of_sub_nonneg hz
-  have hxy := add_le_add hx' hy'
-  have hxyz := add_le_add hxy hz'
-  -- Rearrange LHS = dot3 a b + dot3 a b, RHS = normSq a + normSq b
-  have rearrange6 : ∀ p1 p2 q1 q2 r1 r2 : R,
-      ((p1 +ᵣ p2) +ᵣ (q1 +ᵣ q2)) +ᵣ (r1 +ᵣ r2) =
-      ((p1 +ᵣ q1) +ᵣ r1) +ᵣ ((p2 +ᵣ q2) +ᵣ r2) := by
-    intro p1 p2 q1 q2 r1 r2
-    have pq : (p1 +ᵣ p2) +ᵣ (q1 +ᵣ q2) = (p1 +ᵣ q1) +ᵣ (p2 +ᵣ q2) := by
-      rw [OrderedCommRing.add_assoc p1 p2 (q1 +ᵣ q2),
-          ← OrderedCommRing.add_assoc p2 q1 q2,
-          OrderedCommRing.add_comm p2 q1,
-          OrderedCommRing.add_assoc q1 p2 q2,
-          ← OrderedCommRing.add_assoc p1 q1 (p2 +ᵣ q2)]
-    rw [pq]
-    rw [OrderedCommRing.add_assoc (p1 +ᵣ q1) (p2 +ᵣ q2) (r1 +ᵣ r2),
-        ← OrderedCommRing.add_assoc (p2 +ᵣ q2) r1 r2,
-        OrderedCommRing.add_comm (p2 +ᵣ q2) r1,
-        OrderedCommRing.add_assoc r1 (p2 +ᵣ q2) r2,
-        ← OrderedCommRing.add_assoc (p1 +ᵣ q1) r1 ((p2 +ᵣ q2) +ᵣ r2)]
-  have hlhs : ((a.x *ᵣ b.x +ᵣ a.x *ᵣ b.x) +ᵣ (a.y *ᵣ b.y +ᵣ a.y *ᵣ b.y)) +ᵣ
-              (a.z *ᵣ b.z +ᵣ a.z *ᵣ b.z) = dot3 a b +ᵣ dot3 a b :=
-    rearrange6 _ _ _ _ _ _
-  have hrhs : ((a.x *ᵣ a.x +ᵣ b.x *ᵣ b.x) +ᵣ (a.y *ᵣ a.y +ᵣ b.y *ᵣ b.y)) +ᵣ
-              (a.z *ᵣ a.z +ᵣ b.z *ᵣ b.z) = normSq a +ᵣ normSq b :=
-    rearrange6 _ _ _ _ _ _
-  rw [hlhs, hrhs] at hxyz
-  -- Now normSq b + normSq b < dot3 a b + dot3 a b ≤ normSq a + normSq b
+/-- Squared Euclidean distance in R³. -/
+def distSq (a b : Vec3 R) : R :=
+  ((a.x -ᵣ b.x) *ᵣ (a.x -ᵣ b.x) +ᵣ (a.y -ᵣ b.y) *ᵣ (a.y -ᵣ b.y)) +ᵣ
+    (a.z -ᵣ b.z) *ᵣ (a.z -ᵣ b.z)
+
+private theorem add_add_add_comm (p q r s : R) :
+    (p +ᵣ q) +ᵣ (r +ᵣ s) = (p +ᵣ r) +ᵣ (q +ᵣ s) := by
+  rw [OrderedCommRing.add_assoc p q (r +ᵣ s), ← OrderedCommRing.add_assoc q r s,
+      OrderedCommRing.add_comm q r, OrderedCommRing.add_assoc r q s,
+      ← OrderedCommRing.add_assoc p r (q +ᵣ s)]
+
+private theorem add_sub_cancel (a b : R) : b +ᵣ (a -ᵣ b) = a := by
+  unfold sub
+  rw [OrderedCommRing.add_comm a (-ᵣ b), ← OrderedCommRing.add_assoc,
+      add_right_neg, OrderedCommRing.zero_add]
+
+/-- Polarization identity: 2⟨a, b⟩ + ‖a - b‖² = ‖a‖² + ‖b‖². -/
+private theorem two_dot_add_distSq (a b : Vec3 R) :
+    (dot3 a b +ᵣ dot3 a b) +ᵣ distSq a b = normSq a +ᵣ normSq b := by
+  have h1 : ∀ s t : R, (s *ᵣ t +ᵣ s *ᵣ t) +ᵣ (s -ᵣ t) *ᵣ (s -ᵣ t) = s *ᵣ s +ᵣ t *ᵣ t := by
+    intro s t
+    rw [sq_sub_eq, add_sub_cancel]
+  unfold normSq dot3 distSq
+  rw [add_add_add_comm (a.x *ᵣ b.x +ᵣ a.y *ᵣ b.y), add_add_add_comm (a.x *ᵣ b.x),
+      add_add_add_comm (a.x *ᵣ b.x +ᵣ a.x *ᵣ b.x +ᵣ (a.y *ᵣ b.y +ᵣ a.y *ᵣ b.y)),
+      add_add_add_comm (a.x *ᵣ b.x +ᵣ a.x *ᵣ b.x), h1, h1, h1,
+      add_add_add_comm (a.x *ᵣ a.x), add_add_add_comm (a.x *ᵣ a.x +ᵣ a.y *ᵣ a.y)]
+
+/-- Lemma 1a (Non-strict ascent between distinct points strictly increases the squared norm):
+    If a ≠ b (‖a - b‖² > 0) and ⟨a, b⟩ ≥ ⟨b, b⟩ in R³, then ⟨a, a⟩ > ⟨b, b⟩. -/
+theorem ascent_normSq_lt (a b : Vec3 R) (hd : zR <ᵣ distSq a b)
+    (h : normSq b ≤ᵣ dot3 a b) : normSq b <ᵣ normSq a := by
+  -- 2‖b‖² ≤ 2⟨a, b⟩ < 2⟨a, b⟩ + ‖a - b‖² = ‖a‖² + ‖b‖²
+  have h1 := OrderedCommRing.add_lt_add_left hd (dot3 a b +ᵣ dot3 a b)
+  rw [add_zero, two_dot_add_distSq] at h1
   have h2 : (normSq b +ᵣ normSq b) <ᵣ (normSq a +ᵣ normSq b) :=
-    OrderedCommRing.lt_of_lt_of_le (add_lt_add h h) hxyz
+    OrderedCommRing.lt_of_le_of_lt (add_le_add h h) h1
   -- Cancel + normSq b on the right by adding -normSq b on the left
   have h3 := OrderedCommRing.add_lt_add_left h2 (-ᵣ (normSq b))
   have cancel : ∀ x y : R, (-ᵣ y) +ᵣ (x +ᵣ y) = x := by
@@ -219,7 +216,8 @@ private theorem iterQ_succ_right {n : Nat} (q : Fin n → Fin n) (s : Nat) (k : 
 /-- If iterating q for s steps never hits `apex`, then normSq strictly increases along the path. -/
 private theorem iterQ_normSq_strict {n : Nat} (v : Fin n → Vec3 R) (apex : Fin n)
     (q : Fin n → Fin n)
-    (hasc : ∀ k : Fin n, k ≠ apex → normSq (v k) <ᵣ dot3 (v (q k)) (v k))
+    (hdist : ∀ k : Fin n, k ≠ apex → zR <ᵣ distSq (v (q k)) (v k))
+    (hasc : ∀ k : Fin n, k ≠ apex → normSq (v k) ≤ᵣ dot3 (v (q k)) (v k))
     (k : Fin n) (s : Nat)
     (hne : ∀ t, t < s → iterQ q t k ≠ apex) :
     ∀ t₁ t₂, t₁ < t₂ → t₂ ≤ s → normSq (v (iterQ q t₁ k)) <ᵣ normSq (v (iterQ q t₂ k)) := by
@@ -229,8 +227,9 @@ private theorem iterQ_normSq_strict {n : Nat} (v : Fin n → Vec3 R) (apex : Fin
   | succ t₂ ih =>
     have hstep : normSq (v (iterQ q t₂ k)) <ᵣ normSq (v (iterQ q (t₂ + 1) k)) := by
       rw [iterQ_succ_right]
+      have hna := hne t₂ (Nat.lt_of_lt_of_le (Nat.lt_succ_self t₂) h2s)
       exact ascent_normSq_lt (v (q (iterQ q t₂ k))) (v (iterQ q t₂ k))
-        (hasc (iterQ q t₂ k) (hne t₂ (Nat.lt_of_lt_of_le (Nat.lt_succ_self t₂) h2s)))
+        (hdist (iterQ q t₂ k) hna) (hasc (iterQ q t₂ k) hna)
     cases Nat.eq_or_lt_of_le (Nat.le_of_lt_succ h12) with
     | inl heq =>
       rw [heq]
@@ -288,12 +287,14 @@ private theorem not_inj_succ_fin : ∀ (m : Nat) (f : Fin (m + 1) → Fin m),
 
 /-- Lemma 1 (Spanning-Tree Reduction for Mono-Unstable Polyhedra):
     For any n vertices v : Fin n → Vec3 R and distinguished vertex apex : Fin n,
-    if every non-apex vertex k has an ascending neighbor q k with ⟨v (q k), v k⟩ > ⟨v k, v k⟩,
+    if every non-apex vertex k has a neighbor q k with v (q k) ≠ v k and
+    ⟨v (q k), v k⟩ ≥ ⟨v k, v k⟩ (non-strict ascent, orthogonal edges allowed),
     then iterating q from ANY vertex k reaches `apex` in strictly fewer than n steps.
     In particular, the directed edges k → q k form a spanning tree rooted at `apex`. -/
 theorem ascent_reaches_apex {n : Nat} (v : Fin n → Vec3 R) (apex : Fin n)
     (q : Fin n → Fin n)
-    (hasc : ∀ k : Fin n, k ≠ apex → normSq (v k) <ᵣ dot3 (v (q k)) (v k))
+    (hdist : ∀ k : Fin n, k ≠ apex → zR <ᵣ distSq (v (q k)) (v k))
+    (hasc : ∀ k : Fin n, k ≠ apex → normSq (v k) ≤ᵣ dot3 (v (q k)) (v k))
     (k : Fin n) :
     ∃ s : Nat, s < n ∧ iterQ q s k = apex := by
   -- Proof by contradiction: if iterQ q t k ≠ apex for all t < n,
@@ -318,7 +319,7 @@ theorem ascent_reaches_apex {n : Nat} (v : Fin n → Vec3 R) (apex : Fin n)
   | inl hex => exact hex
   | inr hne =>
     exfalso
-    have hstrict := iterQ_normSq_strict v apex q hasc k n hne
+    have hstrict := iterQ_normSq_strict v apex q hdist hasc k n hne
     apply not_inj_succ_fin n (fun i : Fin (n + 1) => iterQ q i.val k)
     intro i j hij
     by_cases hlt : i.val < j.val
