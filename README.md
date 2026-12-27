@@ -1,9 +1,9 @@
 # Machine-Verified Lower Bounds for Homogeneous Mono-Unstable and Mono-Monostatic Convex Polyhedra
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25132848.svg)](https://doi.org/10.5281/zenodo.25132848)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25132847.svg)](https://doi.org/10.5281/zenodo.25132847)
 
 **Author:** Robert Flassig, Brandenburg University of Applied Sciences, Department of Engineering  
-**Preprint:** [`paper.pdf`](paper.pdf) ([LaTeX source](paper.tex)) | **Zenodo Archive:** [10.5281/zenodo.25132848](https://doi.org/10.5281/zenodo.25132848)
+**Preprint:** [`paper.pdf`](paper.pdf) ([LaTeX source](paper.tex)) | **Zenodo Archive:** [10.5281/zenodo.25132847](https://doi.org/10.5281/zenodo.25132847)
 
 This repository contains the complete, self-contained, **exact rational arithmetic** proof certificates, independent verifiers, and Lean 4 formalization establishing two new sharp lower bounds for homogeneous (uniform-density) convex polyhedra in ℝ³:
 
