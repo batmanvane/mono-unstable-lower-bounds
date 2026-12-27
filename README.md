@@ -44,6 +44,10 @@ The Lean files cover the algebraic steps and one sample certificate. The geometr
 ## Independent Verification
 
 ```bash
+# The Python scripts import shared helpers from prove_all_f6.py, so numpy and cvxpy must be
+# installed. The verification itself uses only exact fractions.Fraction arithmetic.
+pip install numpy cvxpy
+
 # Check that the lists of 7 hexahedra and 34 seven-vertex polyhedra are complete (~2 s)
 python check_combinatorial_types.py
 

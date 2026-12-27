@@ -7,7 +7,8 @@ soon as every entry is a polyhedral face lattice and no two entries are isomorph
   - the faces around every vertex form a single cycle (closed surface, hence a sphere),
   - the graph is 3-connected (Steinitz: the lattice is that of a convex polytope),
   - the lattices are pairwise non-isomorphic (canonical form over all vertex relabelings).
-Standard library only.
+The check itself uses only the standard library; importing the list of hexahedra from
+prove_all_f6.py requires numpy and cvxpy to be installed.
 """
 import itertools, json, os, sys
 
