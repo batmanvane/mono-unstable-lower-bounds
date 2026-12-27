@@ -10,7 +10,7 @@
 \newtheorem{lemma}{Lemma}
 \newtheorem{proposition}{Proposition}
 
-\title{Every Homogeneous Mono-Unstable Convex Polyhedron Has at Least 7 Faces and 8 Vertices}
+\title{Exact Rational Certificates and a Partial Lean~4 Formalization\\ for Lower Bounds on Homogeneous Mono-Unstable Polyhedra}
 \author{Robert Flassig \\ \small Brandenburg University of Applied Sciences, Department of Engineering \\ \small \texttt{robert.flassig@th-brandenburg.de}}
 \date{December 2026}
 
@@ -18,28 +18,42 @@
 \maketitle
 
 \begin{abstract}
-We establish two new computer-certified lower bounds on the combinatorial complexity of three-dimensional homogeneous (uniform-density) convex polyhedra possessing a single unstable static equilibrium point (mono-unstable polyhedra), and hence in particular for homogeneous mono-monostatic polyhedra (polyhedral analogues of the G\"omb\"oc).
-Specifically, we prove that every homogeneous mono-unstable convex polyhedron has at least $F \ge 7$ faces and at least $V \ge 8$ vertices, improving the previously known bounds $F \ge 6$ and $V \ge 7$ (Boz\'oki, Domokos, Papp, and Reg\H{o}s, 2024).
-Our proof combines a spanning-tree reduction of the 1-skeleton with exact vertex-coning tetrahedralizations of the centroid, yielding a low-dimensional dual Sum-of-Squares (SOS) semidefinite program whose feasibility is affine in the tetrahedral volume fractions $\lambda \in \Delta_{m-1}$.
-Adaptive exact-rational simplex bisection covers all $2{,}381$ rooted spanning-tree symmetry classes across all $7$ combinatorial types of convex hexahedra ($F=6$) and all $82{,}562$ classes across all $34$ combinatorial types of convex $7$-vertex polyhedra ($V=7$).
-Every refutation certificate is rounded to exact rational numbers and independently verified to be strictly positive definite via exact rational $LDL^T$ factorization without floating-point arithmetic, while Proposition~\ref{prop:refute} (the core affine simplex SOS reduction) and its two-triangulation extension are formally verified in the Lean~4 kernel (\texttt{SOSRefutation.lean}, zero \texttt{sorry}, zero external dependencies).
+A homogeneous (uniform-density) convex polyhedron is mono-unstable if it has a single unstable static equilibrium.
+We give an exactly certified proof that such a polyhedron has at least $7$ faces and at least $8$ vertices, given the bound $V \ge 7$ of Boz\'oki, Domokos, Papp, and Reg\H{o}s (2024).
+These bounds are not the strongest ones claimed: unrefereed work of Humeniuk, Mulji, and Peng from October to December 2026 reports $V \ge 10$, $F \ge 8$, and $V \ge 11$.
+The contribution here is the form of the proof.
+A spanning-tree reduction of the 1-skeleton and vertex-coning tetrahedralizations of the centroid lead to small dual semidefinite programs whose matrices are affine in the tetrahedral volume fractions, so that positive definiteness at the corners of a simplex suffices.
+Exact-rational simplex bisection covers all $2{,}381$ rooted spanning-tree classes of the $7$ types of convex hexahedra and all $82{,}562$ classes of the $34$ types of convex $7$-vertex polyhedra; every certificate is verified by exact rational $LDL^T$ factorization without floating-point arithmetic.
+The algebraic steps of the argument, including the two-triangulation extension, are formally verified in the Lean~4 kernel without \texttt{sorry} or external dependencies; the geometric reduction, the enumeration, and the certificate check are not.
 \end{abstract}
 
 \section{Introduction}
 A convex rigid body $P \subset \mathbb{R}^3$ of uniform mass density with centroid $G$ is \emph{monostable} if it has exactly one stable equilibrium position ($S=1$), \emph{mono-unstable} if it has exactly one unstable equilibrium position ($U=1$), and \emph{mono-monostatic} if $S = U = 1$.
 Following Conway and Guy's proof that no homogeneous monostable tetrahedron exists ($F \ge 5$) and their 19-face monostable construction \cite{ConwayGuy1969}, V\'arkonyi and Domokos \cite{VarkonyiDomokos2006} proved the existence of smooth homogeneous mono-monostatic bodies (the G\"omb\"oc).
-For discrete point-mass ($0$-skeleton) polyhedra, Kov\'acs and Domokos \cite{KovacsDomokos2021} constructed a $21$-vertex, $21$-face mono-monostatic $0$-skeleton, while Boz\'oki, Domokos, Kov\'acs, Papp, and Reg\H{o}s \cite{Bozoki2022,Papp2023} established the sharp minimal mono-unstable $0$-skeleton at $V = 11$ vertices and $F = 8$ faces.
+For discrete point-mass ($0$-skeleton) polyhedra, Domokos and Kov\'acs \cite{KovacsDomokos2021} constructed a $21$-vertex, $21$-face mono-monostatic $0$-skeleton, while Boz\'oki, Domokos, Kov\'acs, Papp, and Reg\H{o}s \cite{Bozoki2022,Papp2023} established the sharp minimal mono-unstable $0$-skeleton at $V = 11$ vertices and $F = 8$ faces.
 
-For \emph{homogeneous solid} convex polyhedra, explicit mono-monostatic constructions were only recently achieved \cite{SchettiniGherardini2026} (initially with $56{,}946$ faces, subsequently reduced computationally toward $\sim 116$ faces), while on the lower-bound side Boz\'oki, Domokos, Papp, and Reg\H{o}s \cite{Bozoki2024} proved via semidefinite programming that every homogeneous mono-unstable convex polyhedron has at least $V \ge 7$ vertices (which by Euler's formula $V \le 2F - 4$ implies $F \ge 6$).
+For \emph{homogeneous solid} convex polyhedra, L\'angi \cite{Langi2022} proved that mono-monostatic examples exist, and an explicit one with $56{,}946$ faces was given only recently \cite{SchettiniGherardini2026}. On the lower-bound side, Boz\'oki, Domokos, Papp, and Reg\H{o}s \cite{Bozoki2024} proved via semidefinite programming that every homogeneous mono-unstable convex polyhedron has at least $V \ge 7$ vertices, which by $V \le 2F - 4$ implies $F \ge 6$.
 
-In this paper, we tighten both lower bounds simultaneously:
+In this paper we prove the following two statements.
 \begin{theorem}\label{thm:f7}
 Every homogeneous, mono-unstable convex polyhedron in $\mathbb{R}^3$ has at least $7$ faces ($F \ge 7$).
 \end{theorem}
 \begin{theorem}\label{thm:v8}
 Every homogeneous, mono-unstable convex polyhedron in $\mathbb{R}^3$ has at least $8$ vertices ($V \ge 8$).
 \end{theorem}
-Since every mono-monostatic polyhedron is in particular mono-unstable, both bounds immediately apply to homogeneous mono-monostatic polyhedra as well.
+The cases with at most six vertices, and hence all polyhedra with at most five faces, are excluded by \cite{Bozoki2024}; the certificates below treat $F = 6$ and $V = 7$.
+Since every mono-monostatic polyhedron is in particular mono-unstable, both bounds apply to homogeneous mono-monostatic polyhedra as well.
+
+\subsection{Relation to Concurrent Work}\label{sec:related}
+Stronger bounds than Theorems~\ref{thm:f7} and~\ref{thm:v8} have been claimed. To our knowledge none of the following sources has been refereed, and we have not verified them; the proof given here does not use them.
+\begin{itemize}
+\item The public research archive of Humeniuk \cite{Humeniuk2026} contains AI-written reports proposing lower bounds up to $V \ge 10$ for homogeneous mono-unstable polyhedra.
+\item Mulji \cite{Mulji2026} (6 December 2026) gives a written proof of $V \ge 10$ with exact certificates, following the method of that archive and claiming no priority for the bound, and derives $F \ge 8$ from an analysis of the five simple types with seven faces.
+\item Peng \cite{Peng2026} (13 December 2026) reports $V \ge 11$, which implies $F \ge 8$, by exact integer certificates for abstract rooted trees.
+\end{itemize}
+In the other direction, there are examples with $14$ vertices (Mattioni \cite{Mattioni2026}) and with $11$ faces (Mulji \cite{Mulji2026}). If these claims hold, the minimal number of vertices lies between $11$ and $14$ and the minimal number of faces between $8$ and $11$.
+
+The first version of this paper (12 December 2026) presented Theorems~\ref{thm:f7} and~\ref{thm:v8} as improvements of the best known bounds. It overlooked \cite{Humeniuk2026} and \cite{Mulji2026}, and that claim is withdrawn. What the present paper offers is a different and comparatively simple certificate scheme, in which each case is settled by matrices that are affine in the volume fractions of one or two triangulations; a complete public certificate archive with exact verifiers; and a kernel-checked formalization of the algebraic steps. We are not aware of a proof-assistant formalization accompanying the works above.
 
 \section{Mathematical Formulation}
 
@@ -67,6 +81,7 @@ $\|v_q\|^2 = \|v_k\|^2 + 2(v_q - v_k)\cdot v_k + \|v_q - v_k\|^2 > \|v_k\|^2$
 in either case.
 Choosing one such parent $p(k)$ for each $k \neq \mathrm{apex}$ yields a directed graph with out-degree $1$ at every non-apex vertex and strictly increasing $\|v_k\|$ along every directed edge, hence acyclic and therefore a spanning tree rooted at $v_{\mathrm{apex}}$.
 \end{proof}
+Versions~1.0 and~1.1 of this paper stated \eqref{eq:ascent} with a strict inequality, which fails if the only non-descending edges at $v_k$ are orthogonal to $v_k$. Peng \cite{Peng2026} pointed this out. The gap is closed by requiring strictly positive definite matrices in Proposition~\ref{prop:refute}; all certificates have this property.
 
 \subsection{Exact Vertex-Coning Centroid Parameterization}
 Let $u \in \{0,\dots,V-1\}$ be any vertex of $P$. Because $P$ is strictly convex, every face $f$ of $P$ not containing $u$ is a convex polygon and admits a triangulation into triangles. Coning all such triangles to $u$ yields an exact partition of $P$ into $m$ positively oriented tetrahedra $T_1, \dots, T_m$, each having $u$ as a vertex. Let $\lambda_t = \operatorname{Vol}(T_t)/\operatorname{Vol}(P) > 0$ ($\sum_{t=1}^m \lambda_t = 1$). Since the centroid of a tetrahedron is the average of its four vertices,
@@ -107,6 +122,7 @@ For each combinatorial type and each symmetry class of $(T, \mathrm{apex})$, we 
 \centering
 \caption{Complete exact-rational certification of Theorem~\ref{thm:f7} ($F \ge 7$) across all $7$ convex hexahedra.}
 \label{tab:f6}
+\small
 \begin{tabular}{@{}lcrrrc@{}}
 \toprule
 Hexahedron Type & $V$ & Tree Classes & Certified & Exact $LDL^T$ Leaves & Mode \\
@@ -127,24 +143,38 @@ $(3,3,4,4,5,5)$ (Wedge) & $8$ & $678$ & $678/678$ & $57{,}174$ & 1- \& 2-triang.
 All $62{,}694$ exact rational $LDL^T$ leaves for $F=6$ occupy $1.45\text{ MB}$ compressed and are independently re-verified in $291\text{ s}$ on a single CPU core using pure arbitrary-precision rational arithmetic (\texttt{fractions.Fraction}, zero floats, zero SDP calls).
 For Theorem~\ref{thm:v8} ($V \ge 8$), all $34$ combinatorial types of convex $7$-vertex polyhedra (OEIS A000944(7) = 34) yield $82{,}562$ symmetry classes of rooted spanning trees; all $82{,}562 / 82{,}562$ ($100.00\%$) are independently verified via $174{,}704$ exact rational $LDL^T$ leaves ($5.4\text{ MB}$ compressed) in $237\text{ s}$ on a single CPU core with zero floating-point arithmetic.
 
+The two lists of combinatorial types are complete: the script \texttt{check\_combinatorial\_types.py} verifies that their entries are polyhedral (3-connected, with a spherical face structure) and pairwise non-isomorphic, and their numbers, $7$ and $34$, agree with the known counts.
+
+\section{What Is Formally Verified and What Is Not}\label{sec:scope}
+The Lean~4 files prove, over an abstract ordered commutative ring with positive nonzero squares: that a parent map with non-strict ascent between distinct points reaches the apex (the combinatorial core of Lemma~\ref{lem:tree}); the centroid identity \eqref{eq:centroid} for given cone tetrahedra; Proposition~\ref{prop:refute}, for matrices given with an $LDL^T$ factorization with unit lower triangular $L$ and positive pivots; and its two-triangulation extension. In addition, one sample certificate for the cube is checked in the kernel.
+
+The following parts are \emph{not} formalized. The characterization of unstable equilibria by edge-neighbors and the partition of $P$ into cone tetrahedra are proved or used in the text. The enumeration of combinatorial types and spanning-tree classes, the covering of the simplices by bisection, and the check of the $237{,}398$ certificate leaves are carried out by Python programs in exact rational arithmetic. The cases $V \le 6$ rest on \cite{Bozoki2024}. The paper has not been refereed.
+
 \section*{Data and Code Availability}
-The complete exact-rational certificate archives ($1.45\text{ MB}$ for $F=6$; $5.4\text{ MB}$ for $V=7$), standalone zero-float Python verifiers (\texttt{verify\_f6\_exact.py}, \texttt{verify\_v7\_exact.py}), and the standalone Lean~4 formalizations (\texttt{SpanningTreeReduction.lean}, \texttt{VertexConingCentroid.lean}, \texttt{SOSRefutation.lean}, and \texttt{CubeCert0.lean}, zero \texttt{sorry}, zero external dependencies) are publicly archived at:
+\begin{sloppypar}\noindent
+The complete exact-rational certificate archives ($1.45\text{ MB}$ for $F=6$; $5.4\text{ MB}$ for $V=7$), standalone zero-float Python verifiers (\texttt{verify\_f6\_exact.py}, \texttt{verify\_v7\_exact.py}), the completeness check \texttt{check\_combinatorial\_types.py}, and the standalone Lean~4 formalizations (\texttt{SpanningTreeReduction.lean}, \texttt{VertexConingCentroid.lean}, \texttt{SOSRefutation.lean}, and \texttt{CubeCert0.lean}, zero \texttt{sorry}, zero external dependencies) are publicly archived at:
+\end{sloppypar}
 \begin{itemize}
 \item GitHub: \url{https://github.com/batmanvane/mono-unstable-lower-bounds}
 \item Zenodo: \url{https://doi.org/10.5281/zenodo.25132847}
 \end{itemize}
 
 \section*{Methodology and AI Disclosure}
-The algorithmic discovery, SDP certificate generation, verification code, and drafting of this manuscript were conducted in a human--AI collaborative workflow. Because every refutation certificate is independently verified in exact arbitrary-precision rational arithmetic and the core algebraic reductions are formally verified in the Lean~4 kernel, the mathematical validity of Theorems~\ref{thm:f7} and~\ref{thm:v8} does not rely on any AI tool, heuristic, or floating-point solver.
+The algorithmic discovery, SDP certificate generation, verification code, Lean proofs, literature search, and drafting of this manuscript were conducted in a human--AI collaborative workflow. The final certificates are checked in exact rational arithmetic and do not depend on the floating-point solver that produced them. Which parts of the argument are formally verified, and which are not, is stated in Section~\ref{sec:scope}.
 
-\begin{thebibliography}{9}
+\begin{thebibliography}{99}
 \bibitem{ConwayGuy1969} J.~H.~Conway and R.~K.~Guy, \emph{Stability of polyhedra}, SIAM Review 11 (1969), 78--82.
 \bibitem{VarkonyiDomokos2006} P.~L.~V\'arkonyi and G.~Domokos, \emph{Mono-monostatic bodies: the answer to Arnold's question}, Math. Intelligencer 28 (2006), 34--38.
-\bibitem{KovacsDomokos2021} F.~Kov\'acs and G.~Domokos, \emph{Conway's spiral and a discrete G\"omb\"oc with 21 point masses}, Amer. Math. Monthly 130 (2023).
+\bibitem{KovacsDomokos2021} G.~Domokos and F.~Kov\'acs, \emph{Conway's spiral and a discrete G\"omb\"oc with 21 point masses}, Amer. Math. Monthly 130 (2023), 795--807.
 \bibitem{Bozoki2022} S.~Boz\'oki, G.~Domokos, F.~Kov\'acs, and K.~Reg\H{o}s, \emph{Mono-unstable polyhedra with point masses have at least 8 vertices}, Int. J. Solids Struct. 234--235 (2022), 111276.
 \bibitem{Papp2023} D.~Papp, K.~Reg\H{o}s, G.~Domokos, and S.~Boz\'oki, \emph{The smallest mono-unstable convex polyhedron with point masses has 8 faces and 11 vertices}, Eur. J. Oper. Res. 310 (2023), 511--517.
 \bibitem{Bozoki2024} S.~Boz\'oki, G.~Domokos, D.~Papp, and K.~Reg\H{o}s, \emph{The smallest mono-unstable, homogeneous convex polyhedron has at least 7 vertices}, arXiv:2401.17906 (2024).
 \bibitem{SchettiniGherardini2026} T.~Schettini Gherardini, \emph{An explicit mono-monostatic polyhedron}, arXiv:2609.07827 (2026).
+\bibitem{Langi2022} Z.~L\'angi, \emph{A solution to some problems of Conway and Guy on monostable polyhedra}, Bull. Lond. Math. Soc. 54 (2022), 501--516.
+\bibitem{Humeniuk2026} O.~Humeniuk, \emph{Gomboc research: AI-assisted constructions, searches and open problems}, dataset, Zenodo (2026), \url{https://doi.org/10.5281/zenodo.23313944}; cited after \cite{Mulji2026}.
+\bibitem{Mulji2026} K.~Mulji, \emph{Eleven-vertex monostable and eleven-facet mono-unstable homogeneous polyhedra}, preprint, Zenodo (2026), \url{https://doi.org/10.5281/zenodo.24897954}.
+\bibitem{Peng2026} L.~Peng, \emph{Eleven separated vertices in a homogeneous mono-unstable polyhedron}, preprint, Hexagon (2026), \url{https://hexagonmath.org/2612.01593v1}.
+\bibitem{Mattioni2026} C.~Mattioni, \emph{A homogeneous mono-unstable polyhedron with fourteen vertices}, preprint, Zenodo (2026), \url{https://doi.org/10.5281/zenodo.24286668}.
 \end{thebibliography}
 
 \end{document}

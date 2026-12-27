@@ -1,6 +1,6 @@
 {
-  "title": "Every Homogeneous Mono-Unstable Convex Polyhedron Has at Least 7 Faces and 8 Vertices: Exact-Rational SOS Certificates and Lean 4 Core Proof",
-  "description": "Self-contained exact rational arithmetic Sum-of-Squares (SOS) refutation certificates, independent zero-float verifiers, and standalone Lean 4 kernel formalizations of Lemma 1, Lemma 2, and Proposition 1 proving F >= 7 (all 7 convex hexahedra, 2,381 rooted spanning-tree classes, 62,694 exact rational LDL^T leaves) and V >= 8 (all 34 convex 7-vertex polyhedra, 82,562 rooted spanning-tree classes, 174,704 exact rational LDL^T leaves) for homogeneous mono-unstable (and mono-monostatic) convex polyhedra in R^3.",
+  "title": "Exact Rational Certificates and a Partial Lean 4 Formalization for Lower Bounds on Homogeneous Mono-Unstable Polyhedra",
+  "description": "Exact rational Sum-of-Squares (SOS) refutation certificates, zero-float verifiers, and standalone Lean 4 proofs of the algebraic steps for the bounds F >= 7 (7 convex hexahedra, 2,381 rooted spanning-tree classes, 62,694 exact rational LDL^T leaves) and V >= 8 (34 convex 7-vertex polyhedra, 82,562 classes, 174,704 leaves) for homogeneous mono-unstable, and hence mono-monostatic, convex polyhedra in R^3. The cases V <= 6 rest on Bozoki, Domokos, Papp, and Regos (arXiv:2401.17906). Stronger bounds have been claimed in unrefereed work: V >= 10 and F >= 8 (Humeniuk, doi:10.5281/zenodo.23313944; Mulji, doi:10.5281/zenodo.24897954) and V >= 11 (Peng, hexagonmath.org/2612.01593v1). Versions 1.0 to 1.2 presented the bounds as improvements of the best known ones; that claim is withdrawn.",
   "upload_type": "dataset",
   "license": "MIT",
   "creators": [
@@ -19,5 +19,27 @@
     "exact rational arithmetic",
     "Lean 4",
     "computer-assisted proof"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "10.5281/zenodo.23313944",
+      "relation": "cites",
+      "scheme": "doi"
+    },
+    {
+      "identifier": "10.5281/zenodo.24897954",
+      "relation": "cites",
+      "scheme": "doi"
+    },
+    {
+      "identifier": "10.5281/zenodo.24286668",
+      "relation": "cites",
+      "scheme": "doi"
+    },
+    {
+      "identifier": "arXiv:2401.17906",
+      "relation": "cites",
+      "scheme": "arxiv"
+    }
   ]
 }
